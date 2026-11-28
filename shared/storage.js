@@ -15,14 +15,28 @@ const WRITE_DEBOUNCE_MS = 300;
  */
 export function createStorage(key) {
     let timer = null;
+    let pending = null;
 
     function write(value) {
+        pending = null;
         try {
             localStorage.setItem(key, value);
         } catch {
             // Storage full or unavailable - nothing to do
         }
     }
+
+    // Leaving the page within the debounce window would otherwise drop the
+    // last edits (or bring cleared text back on the next visit). Also on
+    // visibilitychange: a backgrounded mobile tab can be killed without
+    // ever getting pagehide.
+    function flush() {
+        if (pending === null) return;
+        clearTimeout(timer);
+        write(pending);
+    }
+    globalThis.addEventListener?.('pagehide', flush);
+    globalThis.addEventListener?.('visibilitychange', flush);
 
     return {
         /** @returns {string|null} Stored value, or null if absent/unreadable */
@@ -37,6 +51,7 @@ export function createStorage(key) {
         /** Coalesce bursts of keystrokes into a single write. */
         writeDebounced(value) {
             clearTimeout(timer);
+            pending = value;
             timer = setTimeout(() => write(value), WRITE_DEBOUNCE_MS);
         }
     };

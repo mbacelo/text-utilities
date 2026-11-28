@@ -113,7 +113,7 @@ function handlePreviewPaste(event) {
     } else if (plain) {
         replaceSelection(plain);
     } else {
-        flashStatus('Clipboard has no text');
+        flashStatus('Clipboard has no text', { error: true });
     }
 }
 
@@ -121,8 +121,9 @@ function handlePreviewPaste(event) {
    Actions
    ===================== */
 
-function flashStatus(message) {
+function flashStatus(message, { error = false } = {}) {
     els.copyStatus.textContent = message;
+    els.copyStatus.classList.toggle('is-error', error);
     clearTimeout(statusTimer);
     statusTimer = setTimeout(() => {
         els.copyStatus.textContent = '';
@@ -131,14 +132,14 @@ function flashStatus(message) {
 
 async function copyText(text, label) {
     if (!text) {
-        flashStatus('Nothing to copy');
+        flashStatus('Nothing to copy', { error: true });
         return;
     }
     try {
         await navigator.clipboard.writeText(text);
         flashStatus(`${label} copied!`);
     } catch {
-        flashStatus('Copy failed');
+        flashStatus('Copy failed', { error: true });
     }
 }
 
@@ -150,7 +151,7 @@ function copyMarkdown() {
 function copyHtml() {
     const text = els.editor.value;
     if (text.trim() === '') {
-        flashStatus('Nothing to copy');
+        flashStatus('Nothing to copy', { error: true });
         return;
     }
     // Rendered without the data-line wrappers, so the copied HTML is clean

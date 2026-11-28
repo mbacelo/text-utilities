@@ -120,3 +120,12 @@ describe('renderDiff', () => {
         assert.ok(html.length > 0, 'nothing rendered');
     });
 });
+
+describe('inline highlighting of non-ASCII text', () => {
+    test('REGRESSION: a changed emoji is highlighted whole, with no lone surrogate', () => {
+        const html = renderDiff(computeLineDiff('ok 👍 done', 'ok 👎 done', opts()), opts());
+        assert.ok(html.includes('👍') && html.includes('👎'), html);
+        assert.ok(!/[\uD800-\uDFFF]/u.test(html.replace(/[\u{10000}-\u{10FFFF}]/gu, '')),
+            'rendered HTML contains a lone surrogate');
+    });
+});

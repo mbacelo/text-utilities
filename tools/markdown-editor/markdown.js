@@ -40,7 +40,9 @@ export function renderBlocks(text) {
         line += lineCount;
     }
 
-    return DOMPurify.sanitize(html);
+    // No <style>: it would apply to the whole page, not just the preview,
+    // and the saved text would bring it back on every visit
+    return DOMPurify.sanitize(html, { FORBID_TAGS: ['style'] });
 }
 
 /**

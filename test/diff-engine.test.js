@@ -198,6 +198,32 @@ describe('tokenizer and word diff', () => {
         assert.deepEqual(tokens.map(token => token.type), ['word', 'separator', 'word']);
     });
 
+    test('REGRESSION: letters in any script and their accents stay inside one word', () => {
+        for (const word of ['café', 'ação', 'café', 'Привет', '안녕하세요']) {
+            assert.deepEqual(tokenizeText(word), [{ type: 'word', value: word }], word);
+        }
+    });
+
+    test('Chinese and Japanese characters are each a word, since those scripts use no spaces', () => {
+        assert.deepEqual(tokenizeText('iPhone買った').map(token => token.value), ['iPhone', '買', 'っ', 'た']);
+        const parts = computeWordDiff('今天天气很好', '今天天气不好', opts());
+        assert.equal(textOf(parts, 1, 'delete'), '很');
+    });
+
+    test('REGRESSION: an emoji is one separator, never two surrogate halves', () => {
+        const input = 'ok 👍 ❤️ done';
+        const values = tokenizeText(input).map(token => token.value);
+        assert.equal(values.join(''), input, 'tokenizer is lossy');
+        assert.ok(values.includes('👍'), `got ${JSON.stringify(values)}`);
+        assert.ok(values.includes('❤️'), 'variation selector split from its emoji');
+    });
+
+    test('REGRESSION: unrelated non-Latin lines are a delete plus insert, not one changed row', () => {
+        for (const [a, b] of [['Привет, как дела?', 'Сегодня хорошая погода'], ['今天天气很好', '我喜欢吃苹果']]) {
+            assert.equal(types(computeLineDiff(a, b, opts())), 'delete,insert', `${a} / ${b}`);
+        }
+    });
+
     test('computeWordDiff round-trips both sides', () => {
         const parts = computeWordDiff('the quick fox', 'the slow fox', opts());
         assert.equal(reconstruct(parts, 1), 'the quick fox');

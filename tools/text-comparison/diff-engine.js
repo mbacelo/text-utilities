@@ -65,13 +65,19 @@ export function normalizeForComparison(line, options) {
  */
 export function tokenizeText(text) {
     const tokens = [];
-    // Match runs of word characters, or any single other character
-    const regex = /\w+|[^\w]/g;
+    // A word is a run of letters, digits and underscores in any script, with
+    // their combining marks - except Chinese and Japanese characters, which
+    // are written without spaces and so are each a word of their own (as one
+    // run, a single changed character would replace the whole line).
+    // Anything else is a one-character separator, matched by code point (so
+    // an emoji is never split into surrogate halves) together with any marks
+    // that follow it (such as an emoji's variation selector).
+    const regex = /[\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}]\p{M}*|[[\p{L}\p{N}_]--[\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}]][[\p{L}\p{M}\p{N}_]--[\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}]]*|[^\p{L}\p{N}_]\p{M}*/gv;
     let match;
 
     while ((match = regex.exec(text)) !== null) {
         const value = match[0];
-        const type = /\w/.test(value) ? 'word' : 'separator';
+        const type = /^[\p{L}\p{N}_]/u.test(value) ? 'word' : 'separator';
         tokens.push({ type, value });
     }
 

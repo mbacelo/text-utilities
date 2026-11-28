@@ -48,6 +48,22 @@ export function pickImageFile(files) {
 }
 
 /**
+ * The link to offer an Open button for, when the whole scanned value is a
+ * web address. Only http(s): a QR code saying "javascript:..." or
+ * "file:..." must never become something the user can click.
+ * @param {string} text - Decoded value
+ * @returns {string|null} Normalized URL, or null
+ */
+export function webUrl(text) {
+    if (!/^https?:\/\/\S+$/i.test(text)) return null;
+    try {
+        return new URL(text).href;
+    } catch {
+        return null;
+    }
+}
+
+/**
  * Scale (width, height) down so the longer edge is at most maxEdge,
  * keeping the aspect ratio. Never scales up.
  * @param {number} width

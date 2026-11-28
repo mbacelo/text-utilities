@@ -49,19 +49,24 @@ function runConversion() {
     els.output.value = output;
     els.inputMeta.textContent = `${items.length} item${items.length === 1 ? '' : 's'}`;
     // Any stale copy confirmation no longer describes what is on screen
-    els.copyStatus.textContent = '';
+    setCopyStatus('');
+}
+
+function setCopyStatus(text, { error = false } = {}) {
+    els.copyStatus.textContent = text;
+    els.copyStatus.classList.toggle('is-error', error);
 }
 
 async function copyOutput() {
     if (!els.output.value) {
-        els.copyStatus.textContent = 'Nothing to copy';
+        setCopyStatus('Nothing to copy', { error: true });
         return;
     }
     try {
         await navigator.clipboard.writeText(els.output.value);
-        els.copyStatus.textContent = 'Copied!';
+        setCopyStatus('Copied!');
     } catch {
-        els.copyStatus.textContent = 'Copy failed';
+        setCopyStatus('Copy failed', { error: true });
     }
 }
 

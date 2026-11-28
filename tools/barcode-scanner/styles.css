@@ -312,10 +312,10 @@ kbd {
 
 .result-item {
     display: grid;
-    grid-template-columns: 1fr auto;
+    grid-template-columns: 1fr auto auto;
     grid-template-areas:
-        "text   text"
-        "format copy";
+        "text   text text"
+        "format open copy";
     align-items: center;
     gap: 12px var(--spacing-sm);
     padding: var(--spacing-md);
@@ -344,6 +344,11 @@ kbd {
 
 .copy-btn {
     grid-area: copy;
+}
+
+.open-link {
+    grid-area: open;
+    text-decoration: none;
 }
 
 .copy-btn .icon-check,
@@ -447,10 +452,6 @@ kbd {
    Responsive Design
    ===================== */
 @media (max-width: 480px) {
-    .scanner-page {
-        padding: 20px 16px;
-    }
-
     .tool-intro {
         margin-bottom: var(--spacing-md);
     }

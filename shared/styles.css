@@ -17,6 +17,9 @@
     --color-warning-bg: #fbf3df;
     --color-warning-text: #8a6116;
     --color-warning-border: #eeddb0;
+    --color-error-bg: #fde8ea;
+    --color-error-text: #a40e26;
+    --color-error-border: #f5c4ca;
     --color-added-bg: #e1f4e5;
     --color-added-text: #1a7f37;
     --color-removed-bg: #fde8ea;
@@ -254,6 +257,15 @@ a.tool-card:focus-visible {
     color: var(--color-success-text);
 }
 
+.copy-status.is-error {
+    color: var(--color-error-text);
+}
+
+/* Guidance rather than an outcome, e.g. "Tap Copy to copy it" */
+.copy-status.is-info {
+    color: var(--color-text);
+}
+
 textarea {
     width: 100%;
     padding: 15px;
@@ -342,5 +354,18 @@ textarea:focus {
 @media (max-width: 768px) {
     h1 {
         font-size: 1.8em;
+    }
+}
+
+/* Phones: the stacked page gutter, 95% width and card padding left only
+   about 260px of content on a 360px screen */
+@media (max-width: 480px) {
+    body {
+        padding: 8px;
+    }
+
+    .container {
+        max-width: 100%;
+        padding: 20px 16px;
     }
 }

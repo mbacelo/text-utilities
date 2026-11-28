@@ -12,7 +12,7 @@ import { createDiffNavigator } from './diff-navigator.js';
 const IGNORE_OPTIONS = {
     ignoreCase: 'case',
     ignoreSpaces: 'spaces',
-    ignoreLineFeeds: 'line feeds',
+    ignoreLineFeeds: 'blank lines',
     ignoreEscapeSequences: 'escape sequences'
 };
 
@@ -25,6 +25,7 @@ const ELEMENT_IDS = [
     'resultsSection',
     'statusMessage',
     'result',
+    'resultContainer',
     'compareBtn',
     'prevDiffBtn',
     'nextDiffBtn',
@@ -65,6 +66,9 @@ function describeNoDifferences(options) {
 function init() {
     const elements = findElements();
     const client = createDiffClient();
+    // Once a result is on screen, an option change re-runs the comparison,
+    // so the result never describes settings that are no longer ticked
+    let hasCompared = false;
 
     const diffNavigator = createDiffNavigator({
         panel: elements.result,
@@ -99,6 +103,7 @@ function init() {
 
         // Safe: every value was escaped by diff-render before it got here.
         elements.result.innerHTML = html;
+        elements.resultContainer.hidden = false;
 
         setBusy(false);
         diffNavigator.refresh();
@@ -109,16 +114,19 @@ function init() {
         setBusy(false);
         showStatus(
             'An error occurred while comparing texts. The texts may be too large or complex.',
-            'different'
+            'error'
         );
-        // Clear any stale results rather than leaving them under a failure
+        // Clear any stale results rather than leaving them under a failure,
+        // and hide the empty frame so it doesn't read as a result
         elements.result.innerHTML = '';
+        elements.resultContainer.hidden = true;
         diffNavigator.refresh();
         elements.resultsSection.classList.add('visible');
     }
 
     async function compareTexts(event) {
-        event.preventDefault();
+        event?.preventDefault();
+        hasCompared = true;
         setBusy(true);
 
         // Read once: the verdict has to describe the options this run used,
@@ -164,6 +172,9 @@ function init() {
     }
 
     elements.comparisonForm.addEventListener('submit', compareTexts);
+    elements.comparisonForm.addEventListener('change', event => {
+        if (hasCompared && event.target.type === 'checkbox') compareTexts();
+    });
     elements.result.addEventListener('keydown', handleKeyboardNavigation);
 }
 

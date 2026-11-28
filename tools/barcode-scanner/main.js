@@ -9,7 +9,7 @@
 import { createStorage } from '../../shared/storage.js';
 import { createScanner, hasCameraPermission, isCameraSupported } from './camera.js';
 import { ImageOpenError, decodeImageData, decodeImageFile, ready } from './decoder.js';
-import { pickImageFile, preferredCamera, telephotoCamera } from './scan-logic.js';
+import { pickImageFile, preferredCamera, telephotoCamera, webUrl } from './scan-logic.js';
 
 /** The aiming box, as fractions of the camera view. Also sizes the overlay. */
 const VIEWFINDER = { width: 0.8, height: 0.5 };
@@ -102,6 +102,15 @@ function renderResult({ text, label }) {
     const copyBtn = item.querySelector('.copy-btn');
     copyBtn.setAttribute('aria-label', `Copy ${text}`);
     copyBtn.addEventListener('click', () => copyText(text, copyBtn));
+
+    const openLink = item.querySelector('.open-link');
+    const url = webUrl(text);
+    if (url) {
+        openLink.href = url;
+        openLink.setAttribute('aria-label', `Open ${url} in a new tab`);
+    } else {
+        openLink.remove();
+    }
     return item;
 }
 
@@ -120,13 +129,17 @@ async function copyText(text, button, { automatic = false } = {}) {
         setCopyStatus('Copied to clipboard', { visible: false });
         showCopied(button);
     } catch {
-        setCopyStatus(automatic ? 'Tap Copy to copy it' : 'Copy failed');
+        setCopyStatus(automatic ? 'Tap Copy to copy it' : 'Copy failed',
+            { kind: automatic ? 'info' : 'error' });
     }
 }
 
-function setCopyStatus(text, { visible = true } = {}) {
+/** @param {Object} [options] @param {'success'|'info'|'error'} [options.kind] */
+function setCopyStatus(text, { visible = true, kind = 'success' } = {}) {
     els.copyStatus.textContent = text;
     els.copyStatus.classList.toggle('sr-only', !visible);
+    els.copyStatus.classList.toggle('is-info', kind === 'info');
+    els.copyStatus.classList.toggle('is-error', kind === 'error');
 }
 
 function showCopied(button) {
@@ -188,7 +201,8 @@ async function startCamera() {
         await restoreZoom();
         renderZoom();
     } catch (error) {
-        showCamera(false);
+        // Not just hiding the panel: if play() failed, the stream is live
+        stopCamera();
         setMessage(cameraErrorMessage(error));
     }
 }

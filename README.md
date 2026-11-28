@@ -29,8 +29,9 @@ removals, plus word-level highlighting inside lines that only changed a little.
 
 - Results are aligned row by row, so every line sits next to its counterpart however either
   side wraps; a line that exists on one side only faces an empty filler.
-- Ignore options: case, spaces, line feeds, and escape sequences (`\n`, `\"`, `\t`). When no
-  differences remain, the verdict names the options that were ignored.
+- Ignore options: case, spaces, blank lines, and escape sequences (`\n`, `\"`, `\t`). When no
+  differences remain, the verdict names the options that were ignored. Changing an option
+  after a comparison re-runs it.
 - Step through the changes (each run of consecutive changed lines is one stop) with the
   buttons, or <kbd>↑</kbd> / <kbd>↓</kbd> when the result panel has focus.
 - The diff runs in a [Web Worker](tools/text-comparison/diff-worker.js), so the page stays
@@ -104,6 +105,7 @@ Reads barcodes and QR codes from the camera or from an image, shows the value an
 - The value is copied automatically when one code is found. Safari and Firefox only allow
   clipboard writes straight after a click, so there the status says *Tap Copy to copy it*
   and the Copy button does it. An image with several codes lists each with its own Copy button.
+  A value that is an `http(s)` address also gets an Open button; no other scheme is ever linked.
 - The camera needs a secure context: `https://`, or `localhost` while developing. Over plain
   `http` on another host the camera button is hidden and images still work. To try it on a phone
   during development: with an Android phone on USB, use desktop Chrome's `chrome://inspect` →

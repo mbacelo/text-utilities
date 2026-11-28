@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 
 import {
     DIGITAL_ZOOM_LEVELS, createConfirmer, defaultZoom, fitWithin, normalizeResults,
-    pickImageFile, preferredCamera, telephotoCamera, viewfinderCrop, zoomLevels
+    pickImageFile, preferredCamera, telephotoCamera, viewfinderCrop, webUrl, zoomLevels
 } from '../tools/barcode-scanner/scan-logic.js';
 
 const EAN = { text: '5901234123457', format: 'EAN13' };
@@ -193,5 +193,25 @@ describe('camera choice', () => {
     test('finds a telephoto lens by name', () => {
         assert.equal(telephotoCamera(IPHONE_PRO).deviceId, 'tele');
         assert.equal(telephotoCamera([{ deviceId: 'a', label: 'Back Camera' }]), null);
+    });
+});
+
+describe('webUrl', () => {
+    test('accepts http and https addresses', () => {
+        assert.equal(webUrl('https://example.com/a?b=1'), 'https://example.com/a?b=1');
+        assert.equal(webUrl('HTTP://Example.com'), 'http://example.com/');
+    });
+
+    test('rejects every other scheme, so a code can never make a script link', () => {
+        for (const text of ['javascript:alert(1)', 'JaVaScRiPt:alert(1)', 'data:text/html,x',
+            'file:///etc/passwd', 'mailto:a@b.c', 'WIFI:S:net;T:WPA;P:pw;;']) {
+            assert.equal(webUrl(text), null, text);
+        }
+    });
+
+    test('rejects values that only contain a URL, or are not one', () => {
+        for (const text of ['visit https://example.com', 'https://exa mple.com', 'https://', '5901234123457']) {
+            assert.equal(webUrl(text), null, text);
+        }
     });
 });

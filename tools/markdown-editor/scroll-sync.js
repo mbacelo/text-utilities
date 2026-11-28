@@ -44,9 +44,15 @@ export function translateScroll(anchors, position, from, to) {
     return lower[to] + ratio * (upper[to] - lower[to]);
 }
 
-/** @param {HTMLElement} element @returns {boolean} scrolled to the bottom */
+/**
+ * A pane that cannot scroll is not "at the bottom": treating it as such
+ * pinned the preview to its end on every keystroke whenever the source fit
+ * in the editor but the preview overflowed.
+ * @param {HTMLElement} element @returns {boolean} scrolled to the bottom
+ */
 function isAtBottom(element) {
-    return element.scrollTop >= element.scrollHeight - element.clientHeight - 2;
+    return element.scrollHeight > element.clientHeight &&
+        element.scrollTop >= element.scrollHeight - element.clientHeight - 2;
 }
 
 /**
@@ -112,6 +118,9 @@ export function createScrollSync({ editor, preview }) {
         },
 
         fromEditor() {
+            // An editor that cannot scroll has no position to mirror; driving
+            // the preview from it would pin the preview to its top
+            if (editor.scrollHeight <= editor.clientHeight) return;
             preview.scrollTop = isAtBottom(editor)
                 ? preview.scrollHeight
                 : translateScroll(anchors, editor.scrollTop, 'ed', 'pv');

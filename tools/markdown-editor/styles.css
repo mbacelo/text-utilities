@@ -52,6 +52,9 @@
     line-height: 1.6;
     font-size: 15px;
     overflow-wrap: break-word;
+    /* Inline styles in the user's HTML (position: fixed and the like) stay
+       clipped to the pane instead of covering the page */
+    contain: paint;
 }
 
 .preview:focus {
