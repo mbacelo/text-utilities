@@ -122,8 +122,8 @@ Reads barcodes and QR codes from the camera or from an image, shows the value an
 
   ```bash
   cd tools/barcode-scanner/vendor
-  curl -sSL -o zxing-reader.js   https://cdn.jsdelivr.net/npm/zxing-wasm@3.1.4/dist/iife/reader/index.js
-  curl -sSL -o zxing_reader.wasm https://cdn.jsdelivr.net/npm/zxing-wasm@3.1.4/dist/reader/zxing_reader.wasm
+  curl -sSL -o zxing-reader.js   https://cdn.jsdelivr.net/npm/zxing-wasm@3.1.8/dist/iife/reader/index.js
+  curl -sSL -o zxing_reader.wasm https://cdn.jsdelivr.net/npm/zxing-wasm@3.1.8/dist/reader/zxing_reader.wasm
   ```
 
 ## Tests

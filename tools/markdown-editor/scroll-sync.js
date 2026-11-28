@@ -29,7 +29,7 @@ const ZERO_WIDTH_SPACE = String.fromCharCode(0x200b);
  */
 export function translateScroll(anchors, position, from, to) {
     let lower = anchors[0];
-    let upper = anchors[anchors.length - 1];
+    let upper = anchors.at(-1);
 
     for (let i = 0; i < anchors.length - 1; i++) {
         if (anchors[i][from] <= position && position <= anchors[i + 1][from]) {
